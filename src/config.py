@@ -1,7 +1,7 @@
 from functools import lru_cache
 from urllib.parse import quote_plus
 
-from pydantic import Field, SecretStr
+from pydantic import AliasChoices, Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -15,9 +15,19 @@ class Settings(BaseSettings):
     )
 
     bot_token: SecretStr | None = None
-    tg_api_id: int | None = Field(default=None, gt=0)
-    tg_api_hash: SecretStr | None = None
-    tg_string_session: SecretStr | None = None
+    tg_api_id: int | None = Field(
+        default=None,
+        gt=0,
+        validation_alias=AliasChoices("TELETHON_API_ID", "TG_API_ID"),
+    )
+    tg_api_hash: SecretStr | None = Field(
+        default=None,
+        validation_alias=AliasChoices("TELETHON_API_HASH", "TG_API_HASH"),
+    )
+    tg_string_session: SecretStr | None = Field(
+        default=None,
+        validation_alias=AliasChoices("TELETHON_STRING_SESSION", "TG_STRING_SESSION"),
+    )
 
     postgres_host: str = "localhost"
     postgres_port: int = Field(default=5432, gt=0, le=65535)
