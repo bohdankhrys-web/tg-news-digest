@@ -31,6 +31,7 @@ class PipelineResult:
     filtered_posts: int
     included_posts: int
     delivered_post_ids: list[int]
+    duplicates_merged: int = 0
     ad_reasons: dict[str, int] = field(default_factory=dict)
     prompt_tokens: int = 0
     completion_tokens: int = 0
@@ -226,6 +227,9 @@ def _result(
         filtered_posts=filtered_posts,
         included_posts=len(included_posts),
         delivered_post_ids=_delivered_post_ids(included_posts),
+        duplicates_merged=(
+            max(0, len(included_posts) - len(summary.events)) if summary else 0
+        ),
         ad_reasons=dict(ad_reasons),
         prompt_tokens=summary.prompt_tokens if summary else 0,
         completion_tokens=summary.completion_tokens if summary else 0,
